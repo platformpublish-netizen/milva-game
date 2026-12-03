@@ -436,7 +436,7 @@ function spawn(){
   if(elapsed>12&&r<.27+d*.2){items.push({k:'ice',x,y:-40,vy:speed*1.05,r:26,t:rand()*5});return}
   spawnProduct(speed,x);
 }
-function spawnFestive(){const speed=330+rand()*80,x=60+rand()*(W-120);if(rand()<.2)items.push({k:'gold',x,y:-40,vy:speed,r:24,t:0});else spawnProduct(speed,x)}
+function spawnFestive(){const speed=330+rand()*80,x=60+rand()*(W-120);if(rand()<.2)items.push({k:'gold',x,y:-40,vy:speed,r:24,t:0});else{spawnProduct(speed,x);items[items.length-1].free=true}}
 function mult(){return 1+Math.floor(combo/5)}
 function burst(x,y,col,n,o){o=o||{};for(let i=0;i<n;i++){const a=rand()*TAU,s=(o.sp||1)*(110+rand()*250);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(o.up==null?120:o.up),life:.55+rand()*.35,t:0,col:Array.isArray(col)?col[i%col.length]:col,r:(o.r||1)*(2.5+rand()*4),sh:o.sh||(rand()<.35?'star':'dot'),gr:o.gr==null?700:o.gr})}}
 function floatText(x,y,txt,col,big){floats.push({x,y,txt,col,t:0,big})}
@@ -453,7 +453,7 @@ function givePower(x,y){
 }
 function startGiftTime(){
   giftTime=GIFT_TIME;meter=METER;sfx.giftTime();banner('وقت الهدايا!','كل النقط ×2',C.pink,1.8);nudge(4);
-  for(let i=items.length-1;i>=0;i--){const it=items[i];if(it.k==='snow'||it.k==='ice'){burst(it.x,it.y,['#fff','#f6dd9c'],10,{gr:200,up:40});items.splice(i,1)}}
+  for(let i=items.length-1;i>=0;i--){const it=items[i];it.free=true;if(it.k==='snow'||it.k==='ice'){burst(it.x,it.y,['#fff','#f6dd9c'],10,{gr:200,up:40});items.splice(i,1)}}
   try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}
 }
 function loseLife(x,y,miss){
@@ -509,7 +509,7 @@ function update(dt){
       continue;
     }
     if(it.y>GROUND+20&&it.k==='p'&&!it.sunk){it.sunk=true;burst(it.x,GROUND+10,['#fff','#f6e6ea'],10,{gr:300,up:140,sp:.6})}
-    if(it.y>H+80){items.splice(i,1);if(it.k==='p'&&giftTime<=0){sfx.miss();loseLife(clamp(it.x,40,W-40),H-130,true);if(state!=='play')return}}
+    if(it.y>H+80){items.splice(i,1);if(it.k==='p'&&giftTime<=0&&!it.free){sfx.miss();loseLife(clamp(it.x,40,W-40),H-130,true);if(state!=='play')return}}
   }
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.gr*dt;p.vx*=Math.pow(.4,dt);if(p.t>p.life)parts.splice(i,1)}
   for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.y-=55*dt;if(f.t>1.1)floats.splice(i,1)}
